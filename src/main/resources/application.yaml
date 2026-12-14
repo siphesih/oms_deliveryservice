@@ -1,3 +1,32 @@
 spring:
   application:
     name: oms_deliveryservice
+
+  datasource:
+    # Overridden by the SPRING_DATASOURCE_URL env var (Docker Compose sets it)
+    url: jdbc:postgresql://localhost:5439/delivery_db
+    username: postgres
+    # Default is for local dev only; set DB_PASSWORD everywhere else
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8082
+
+jwt:
+  # Must match User Management's secret. Default is for local dev only; set JWT_SECRET everywhere else
+  secret: ${JWT_SECRET:OMS_FNB_Super_Secret_Key_2026_Change_This_In_Production}
+  expiration: 86400000
+
+services:
+  order:
+    # Checked before creating a delivery, to confirm the caller owns the order. Docker Compose sets ORDER_SERVICE_URL
+    url: ${ORDER_SERVICE_URL:http://localhost:8081}
